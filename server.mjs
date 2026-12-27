@@ -8,9 +8,9 @@ import { fileURLToPath } from "node:url";
 import { YARN } from "./lib/yarn.mjs";
 import { castOn, chart, ugliness, shopping } from "./lib/sweater.mjs";
 import { converse, handOver, polite } from "./lib/nana.mjs";
-import { activity } from "./lib/github.mjs";
+import { lookUp } from "./lib/github.mjs";
 import { cupboard } from "./lib/cupboard.mjs";
-import { glasses } from "./lib/glasses.mjs";
+import { connector, glasses } from "./lib/glasses.mjs";
 import { patternSvg } from "./lib/pattern.mjs";
 
 const here = fileURLToPath(new URL(".", import.meta.url)), open = join(here, "public");
@@ -22,7 +22,7 @@ async function shelf(path) { if (!kept.has(path)) { const whole = await readFile
 
 export const view = (s) => ({ owner: s.owner, yarn: YARN, rows: chart(s).map((r) => r.map((c) => String.fromCharCode(97 + c)).join("")), bands: s.bands.map(({ kind, motif, text, why, date, count, ground, main, second, from, to, left, wide }) => ({ kind, motif, text, why, date, count, ground, main, second, from, to, left, wide })), decor: s.decor, ugliness: ugliness(s), shopping: shopping(s) });
 
-export function nanaServer({ store = cupboard(join(here, "data")), ask = glasses(), github = activity, now = Date.now, proxied = !!process.env.NANA_BEHIND_PROXY } = {}) {
+export function nanaServer({ store = cupboard(join(here, "data")), ask = glasses(), github = lookUp(connector("github")), now = Date.now, proxied = !!process.env.NANA_BEHIND_PROXY } = {}) {
   const visits = new Map();
   let told = false;
   /** Who is calling, from Fly.io's own header. Of a list, only the last address was added by the proxy; anyone can make up the others. */

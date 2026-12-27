@@ -21,6 +21,7 @@ You can take the knitting pattern home as a chart, with a list of yarn to buy. I
 - **She naps and wakes.** The Sprite sleeps when nobody visits and wakes on the next request. Her sweaters and diary are on its disk, so they're still there.
 - **She has a routine.** An automation runs `bin/evening.mjs` once a day. It wakes the Sprite, knits in the new activity and lets it sleep again.
 - **She thinks through a connector.** She calls a language model through the Sprites **OpenRouter connector**. The gateway knows which Sprite is asking, so there's no API key on the machine or in this repository. If the connector is missing or the model is down, she reads requests with plain rules and keeps knitting.
+- **She looks people up through a connector too.** The Sprites **GitHub connector** lets her ask 5,000 times an hour instead of 60. It was authorised with no scopes at all, so it can read public data and nothing else. (Fly.io asks for `repo` by default. Empty the `scope` part of GitHub's authorise address to grant less.) Without the connector, she asks GitHub directly.
 - **She has five tools:** knit a picture, knit words, sew something on, change the yarn, and unravel. The model decides which to use. The code checks every argument, so a strange request can't do anything except knit.
 
 ## Run her at home
@@ -29,7 +30,7 @@ You need Node 20 or newer. There are no packages to install for the server.
 
 ```sh
 npm start              # http://localhost:8080
-npm test               # 50 tests
+npm test               # 51 tests
 NANA_KNITS_FOR=octocat npm run evening   # one evening's work
 ```
 

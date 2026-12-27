@@ -1,6 +1,6 @@
 // Her evening. A Sprites automation wakes her, she looks at what happened on GitHub, knits it in, writes it down and naps again.
 import { join } from "node:path"; import { fileURLToPath } from "node:url";
-import { cupboard } from "../lib/cupboard.mjs"; import { activity } from "../lib/github.mjs"; import { connector, glasses } from "../lib/glasses.mjs"; import { castOn, addBand, bandsFrom, decorate, ugliness } from "../lib/sweater.mjs"; import { polite } from "../lib/nana.mjs";
+import { cupboard } from "../lib/cupboard.mjs"; import { lookUp } from "../lib/github.mjs"; import { connector, glasses } from "../lib/glasses.mjs"; import { castOn, addBand, bandsFrom, decorate, ugliness } from "../lib/sweater.mjs"; import { polite } from "../lib/nana.mjs";
 
 const key = (e) => `${e.created_at}/${e.type}/${e.repo?.name}`;
 export async function evening({ store, owner, events, ask, at = new Date() }) {
@@ -12,6 +12,6 @@ export async function evening({ store, owner, events, ask, at = new Date() }) {
   const note = { at: at.toISOString(), text }; store.evening({ window: s, note, seen: fresh.map(key) }); return note;
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const owner = process.env.NANA_KNITS_FOR ?? "octocat", base = connector("github"), got = await activity(owner, base ? { base } : {});
+  const owner = process.env.NANA_KNITS_FOR ?? "octocat", got = await lookUp(connector("github"))(owner);
   console.log(await evening({ store: cupboard(join(fileURLToPath(new URL("..", import.meta.url)), "data")), owner: got.login, events: got.events, ask: glasses() }));
 }

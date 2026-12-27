@@ -1,5 +1,5 @@
 import test from "node:test"; import assert from "node:assert/strict";
-import { converse, plainNana, useTool, polite, TOOLS, handOver } from "../lib/nana.mjs"; import { activity, looksLikeAName } from "../lib/github.mjs"; import { castOn, ugliness, DECOR } from "../lib/sweater.mjs";
+import { converse, plainNana, useTool, polite, TOOLS, handOver } from "../lib/nana.mjs"; import { activity, lookUp, looksLikeAName } from "../lib/github.mjs"; import { castOn, ugliness, DECOR } from "../lib/sweater.mjs";
 const fresh = () => castOn({ owner: "ada", events: Array.from({ length: 30 }, (_, i) => ({ type: "PushEvent", created_at: `2026-12-${String(1 + (i % 9)).padStart(2, "0")}T12:00:00Z`, repo: { name: "a/b" }, actor: { login: "ada" } })) });
 const call = (name, args, id = "1") => ({ id, type: "function", function: { name, arguments: typeof args === "string" ? args : JSON.stringify(args) } });
 
@@ -19,3 +19,10 @@ test("eyes come in pairs", () => { const s = castOn({ owner: "ada" }); useTool(s
 test("if the model drops out half way, the work isn't done twice", async () => { const s = castOn({ owner: "ada" }), was = s.decor.bells; let n = 0; const r = await converse(s, "3 bells", async () => { if (n++) throw new Error("gone"); return { content: "", tool_calls: [{ id: "1", function: { name: "sew_on", arguments: '{"thing":"bells","how_many":3}' } }] }; }); assert.equal(s.decor.bells, was + 3); assert.equal(r.brain, "model"); assert.equal(r.did.length, 1); });
 test("no insults on sweaters, but ugly is a compliment", () => { const s = castOn({ owner: "ada" }), n = s.bands.length; for (const w of ["MY BOSS IS DUMB", "BOB IS AN IDIOT", "I-HATE-BOB"]) assert.match(useTool(s, "knit_words", { words: w }), /^Refused/); assert.equal(s.bands.length, n); assert.match(useTool(s, "knit_words", { words: "UGLY AND PROUD" }), /^Knitted/); });
 test("asking for uglier never makes it prettier", () => { for (const owner of ["ada", "bob", "simonw", "octocat"]) { const s = castOn({ owner }); for (let i = 0; i < 6; i++) { const was = ugliness(s).score; plainNana(s, "make it uglier"); assert.ok(ugliness(s).score >= was - 1, `${owner} ${was} -> ${ugliness(s).score}`); } } });
+test("GitHub is asked through the connector, and directly if that's broken", async () => {
+  const asked = [], e = { type: "PushEvent", created_at: "2026-12-01T10:00:00Z", repo: { name: "a/b" }, actor: { login: "x" }, public: true }, answers = (gate) => async (u) => { asked.push(new URL(u).host); return new URL(u).host === "sprite.internal" ? gate() : Response.json([e]); };
+  await lookUp("http://sprite.internal/v1/gateway/github/c1", { fetcher: answers(() => Response.json([e])) })("through-gate"); assert.deepEqual(asked.splice(0), ["sprite.internal"]);
+  for (const status of [401, 403, 500]) { const got = await lookUp("http://sprite.internal/g", { fetcher: answers(() => new Response("{}", { status })) })(`broken-${status}`); assert.equal(got.events.length, 1); assert.deepEqual(asked.splice(0), ["sprite.internal", "api.github.com"]); }
+  await assert.rejects(lookUp("http://sprite.internal/g", { fetcher: answers(() => new Response("{}", { status: 404 })) })("no-such"), { kind: "nobody" }); assert.deepEqual(asked.splice(0), ["sprite.internal"]);
+  await lookUp(undefined, { fetcher: answers() })("no-gate"); assert.deepEqual(asked, ["api.github.com"]);
+});
