@@ -1,0 +1,21 @@
+{
+  "name": "nana-purl",
+  "version": "1.0.0",
+  "description": "An agent who lives on a Fly.io Sprite and knits your GitHub activity into the ugliest sweater she can.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test",
+    "evening": "node bin/evening.mjs",
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "three": "0.188.0",
+    "vite": "^8.4.6"
+  }
+}

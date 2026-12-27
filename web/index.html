@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>~*~ Nana Purl's Sweater Corner ~*~</title>
+<meta name="description" content="Tell Nana your GitHub name. She reads what you've been up to and knits you the ugliest sweater she can.">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="page">
+  <header>
+    <svg class="wordart" viewBox="0 0 1000 170" role="img" aria-label="Nana Purl's Sweater Corner">
+      <defs>
+        <linearGradient id="rainbow" x1="0" x2="1"><stop offset="0" stop-color="#ff1744"/><stop offset=".2" stop-color="#ff9100"/><stop offset=".4" stop-color="#ffea00"/><stop offset=".6" stop-color="#00e676"/><stop offset=".8" stop-color="#2979ff"/><stop offset="1" stop-color="#d500f9"/></linearGradient>
+        <path id="arch" d="M30 132 Q500 40 970 132"/>
+      </defs>
+      <g font-family="Impact, 'Arial Black', sans-serif" font-size="82" text-anchor="middle">
+        <text class="deep" fill="#3b0a45"><textPath href="#arch" startOffset="50%">Nana Purl's Sweater Corner</textPath></text>
+        <text fill="url(#rainbow)" stroke="#fff" stroke-width="2.5" paint-order="stroke"><textPath href="#arch" startOffset="50%">Nana Purl's Sweater Corner</textPath></text>
+      </g>
+    </svg>
+    <div class="ticker" aria-hidden="true"><p id="ticker">Come in, wipe your feet.</p></div>
+  </header>
+
+  <main>
+    <section class="stage" aria-label="The sweater">
+      <div class="frame"><div class="view"><canvas id="sweater" aria-label="A knitted sweater in 3D. Drag it, or use the left and right arrow keys, to turn it round."></canvas></div>
+        <p class="plate"><b id="whose">The one in the window</b><span id="count"></span></p></div>
+      <form id="ask-name" class="order">
+        <label for="name">What do they call you on GitHub, dear?</label>
+        <div><input id="name" name="name" maxlength="39" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="your GitHub name"><button>Knit me one!</button></div>
+        <small>She only reads what's already public. Nothing is posted anywhere.</small>
+      </form>
+    </section>
+
+    <section class="nana" aria-label="Nana">
+      <h2>~ Nana is in ~</h2>
+      <div class="chair" id="chair">
+        <svg viewBox="0 0 240 230" aria-hidden="true">
+          <g class="rock">
+            <path d="M38 214 Q120 236 204 214" fill="none" stroke="#6d3f1c" stroke-width="9" stroke-linecap="round"/><path d="M62 212V122M182 212V122M62 150H182" stroke="#8a5226" stroke-width="9" fill="none"/><path d="M70 36Q120 8 170 36L176 150H64Z" fill="#a0622f"/><path d="M84 42V146M102 34V146M120 30V146M138 34V146M156 42V146" stroke="#7a4720" stroke-width="5"/>
+            <path d="M74 208Q66 130 96 118H146Q176 130 168 208Z" fill="#7b2fa0"/><g fill="#ffd54a"><circle cx="92" cy="150" r="5"/><circle cx="120" cy="138" r="5"/><circle cx="148" cy="152" r="5"/><circle cx="104" cy="178" r="5"/><circle cx="138" cy="182" r="5"/></g>
+            <g class="head"><circle cx="120" cy="24" r="17" fill="#e8e6ee"/><path d="M80 76Q74 30 120 30T160 76Q156 52 120 52T80 76Z" fill="#e8e6ee"/><ellipse cx="120" cy="78" rx="37" ry="39" fill="#f8cfae"/><path d="M83 66Q92 42 120 44T157 66Q140 52 120 52T83 66Z" fill="#e8e6ee"/><circle cx="96" cy="92" r="8" fill="#f59a92" opacity=".7"/><circle cx="144" cy="92" r="8" fill="#f59a92" opacity=".7"/>
+              <g class="awake" fill="#2b1a2e"><circle cx="106" cy="78" r="4"/><circle cx="134" cy="78" r="4"/></g><g class="asleep" stroke="#2b1a2e" stroke-width="3" fill="none"><path d="M100 79Q106 84 112 79M128 79Q134 84 140 79"/></g>
+              <g fill="#cfefff55" stroke="#c8a415" stroke-width="3"><circle cx="106" cy="78" r="13"/><circle cx="134" cy="78" r="13"/><path d="M119 76H121"/></g><path class="smile" d="M108 101Q120 111 132 101" stroke="#9c3b35" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+            <g class="knitting"><path d="M84 150Q120 214 158 150L150 206Q120 218 92 206Z" fill="#ff5fc4"/><path d="M88 166H154M91 180H151M94 194H148" stroke="#d7ff1f" stroke-width="6"/></g>
+            <g class="left"><path d="M82 128Q66 160 98 160" stroke="#7b2fa0" stroke-width="17" fill="none" stroke-linecap="round"/><circle cx="101" cy="158" r="9" fill="#f8cfae"/><path d="M74 128L146 168" stroke="#19b5d8" stroke-width="4" stroke-linecap="round"/></g>
+            <g class="right"><path d="M158 128Q174 160 142 160" stroke="#7b2fa0" stroke-width="17" fill="none" stroke-linecap="round"/><circle cx="139" cy="158" r="9" fill="#f8cfae"/><path d="M166 128L94 168" stroke="#19b5d8" stroke-width="4" stroke-linecap="round"/></g>
+          </g>
+          <g class="zzz" font-family="Impact, sans-serif" fill="#3b0a45"><text x="168" y="60" font-size="20">z</text><text x="184" y="42" font-size="27">z</text><text x="204" y="22" font-size="34">Z</text></g>
+        </svg>
+      </div>
+      <p class="says" id="says" aria-live="polite">Come in, wipe your feet.</p>
+      <ul class="did" id="did"></ul>
+      <form id="talk"><label for="text">Say something to Nana</label><div><input id="text" maxlength="240" autocomplete="off" placeholder="make it uglier"><button>Say</button></div><small id="note" hidden>Nana thinks with a free AI model, and its makers may keep what you type. No secrets, dear.</small></form>
+      <div class="ideas" id="ideas"><button>Make it uglier</button><button>Googly eyes</button><button>More lights</button><button>Carrot nose</button><button>A cat</button><button>Tinsel</button><button>New yarn</button><button>Undo</button></div>
+    </section>
+
+    <section class="facts" aria-label="About this sweater">
+      <h2>~ The verdict ~</h2>
+      <div class="meter"><div class="dial"><output id="score">0</output><span>out of 100 ugly</span></div><div class="bar"><i id="bar"></i></div><p id="why-score"></p></div>
+      <h2>~ Why it looks like that ~</h2>
+      <ol class="bands" id="bands"></ol>
+      <details><summary>Yarn to knit it for real</summary><ul class="yarn" id="yarn"></ul></details>
+      <p><a class="pattern" id="pattern" href="api/pattern" download>Take the knitting pattern home</a></p>
+    </section>
+
+    <section class="diary" aria-label="Nana's diary">
+      <h2>~ Dear diary ~</h2>
+      <ul id="diary"></ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>You are visitor <span class="odometer" id="visitors">000000</span></p>
+    <p class="badges"><span>Best viewed with your good glasses</span><span>Made with 100% acrylic</span><span>Nana lives on a Fly.io Sprite</span></p>
+    <p><small>The colours, the counts and the score are worked out from the sweater itself. Dates and times are Greenwich.</small></p>
+  </footer>
+</div>
+<noscript>Nana needs JavaScript to thread her needles.</noscript>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

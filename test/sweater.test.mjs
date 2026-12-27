@@ -1,0 +1,34 @@
+import test from "node:test"; import assert from "node:assert/strict";
+import { YARN, clash, distance } from "../lib/yarn.mjs"; import { ONE, MOTIFS, MEANING, GLYPHS, motifFor, lettering } from "../lib/motifs.mjs";
+import { castOn, chart, ugliness, addBand, unravel, recolour, decorate, shopping, bandsFrom, WIDTH, MAX_BANDS, MIN_BANDS, DECOR } from "../lib/sweater.mjs";
+
+const event = (type, at, name = "a/b", login = "x") => ({ type, created_at: at, repo: { name }, actor: { login } });
+const busy = Array.from({ length: 140 }, (_, i) => event(["PushEvent", "IssuesEvent", "PullRequestEvent", "WatchEvent", "DeleteEvent"][i % 5], new Date(Date.UTC(2026, 10, 1 + (i % 23), i % 24)).toISOString()));
+
+test("every motif is a clean rectangle", () => { for (const [n, a] of Object.entries(MOTIFS)) { assert.ok(a.every((r) => r.length === a[0].length), n); assert.match(a.join(""), /^[.#o]+$/); assert.ok(a[0].length <= 12 && a.length <= 11, n); } });
+test("clash is even-handed and stays between 0 and 1", () => { for (let i = 0; i < YARN.length; i++) for (let j = 0; j < YARN.length; j++) { const c = clash(i, j); assert.ok(c >= 0 && c <= 1); assert.ok(Math.abs(c - clash(j, i)) < 1e-9); } assert.equal(clash(3, 3), 0); });
+test("red on green fights harder than grey on beige", () => { const at = (n) => YARN.findIndex((y) => y.name === n); assert.ok(clash(at("Fruitcake Red"), at("Santa's Other Suit")) > 2 * clash(at("Lost Sock Grey"), at("Fax Machine Beige"))); });
+test("the same person always gets the same sweater", () => assert.deepEqual(castOn({ owner: "ada", events: busy }), castOn({ owner: "ada", events: busy })));
+test("two people get different sweaters", () => assert.notDeepEqual(chart(castOn({ owner: "ada", events: busy })), chart(castOn({ owner: "bob", events: busy }))));
+test("each row is a full round of real yarns", () => { for (const r of chart(castOn({ owner: "ada", events: busy }))) { assert.equal(r.length, WIDTH); assert.ok(r.every((c) => Number.isInteger(c) && YARN[c])); } });
+test("pictures can be told apart from their background", () => { for (const b of castOn({ owner: "ada", events: busy }).bands) assert.ok(distance(b.ground, b.main) >= 0.24, `${YARN[b.ground].name} / ${YARN[b.main].name}`); });
+test("nobody with no activity goes without", () => { const s = castOn({ owner: "ghost", events: [] }); assert.equal(s.bands.length, MIN_BANDS); assert.ok(chart(s).length > 80); assert.ok(s.bands.filter((b) => b.kind !== "words").every((b) => /nothing to go on/.test(b.why))); });
+test("bands stay in date order and say why", () => { const b = bandsFrom(busy); assert.ok(b.length <= MAX_BANDS - 1); assert.deepEqual(b.map((x) => x.date), b.map((x) => x.date).toSorted()); assert.match(b[0].why, /things? on \d+ [A-Z]/); });
+test("a full sweater drops its oldest band but keeps the name", () => { const s = castOn({ owner: "ada", events: busy }); for (let i = 0; i < 12; i++) addBand(s, { kind: "motif", motif: "cat", count: 4 }); assert.equal(s.bands.length, MAX_BANDS); assert.ok(s.bands.some((b) => b.kind === "words")); });
+test("unravelling never leaves her holding nothing", () => { const s = castOn({ owner: "ada", events: busy }); unravel(s, 99); assert.ok(s.bands.length >= 1); assert.ok(chart(s).length); });
+test("decorations stop at their limit and never go below none", () => { const s = castOn({ owner: "ada" }); assert.equal(s.decor.lights + decorate(s, "lights", 999) - s.decor.lights + 0 >= 0, true); assert.equal(s.decor.lights, DECOR.lights); decorate(s, "lights", -999); assert.equal(s.decor.lights, 0); assert.equal(decorate(s, "chainsaw", 5), 0); });
+test("sewing things on makes it uglier", () => { const s = castOn({ owner: "ada", events: busy }), was = ugliness(s).score; for (const k of Object.keys(DECOR)) decorate(s, k, 99); const now = ugliness(s); assert.ok(now.score > was); assert.ok(now.score <= 100); });
+test("new yarn keeps the pictures", () => { const s = castOn({ owner: "ada", events: busy }), was = s.bands.map((b) => b.motif ?? b.text); recolour(s); assert.deepEqual(s.bands.map((b) => b.motif ?? b.text), was); });
+test("the shopping list counts every stitch", () => { const s = castOn({ owner: "ada", events: busy }), u = ugliness(s); assert.equal(shopping(s).reduce((t, y) => t + y.stitches, 0), u.stitches); });
+test("events become the right pictures", () => { assert.equal(motifFor(event("PushEvent", "2026-12-01T23:00:00Z")), "moon"); assert.equal(motifFor(event("PushEvent", "2026-12-01T12:00:00Z")), "tree"); assert.equal(motifFor(event("PushEvent", "2026-12-01T12:00:00Z", "a/b", "renovate[bot]")), "robot"); assert.equal(motifFor(event("NewThing", "2026-12-01T12:00:00Z")), "snowflake"); });
+test("lettering drops what she can't knit", () => { const l = lettering("a<b>☃"); assert.equal(l.length, 10); assert.ok(l.every((r) => r.length === 8)); });
+test("every letter is three stitches by five", () => { for (const [k, g] of GLYPHS) { assert.equal(g.length, 5, k); assert.ok(g.every((r) => /^[.#]{3}$/.test(r)), k); } });
+test("every picture has a meaning", () => assert.deepEqual(Object.keys(MEANING).sort(), Object.keys(MOTIFS).sort()));
+test("the name is in the middle of the front", () => { for (const owner of ["ada", "simonw", "refitdesk", "torvalds", "a-very-long-name-indeed"]) { const s = castOn({ owner, events: busy }), r = chart(s), b = s.bands.find((x) => x.kind === "words"), w = b.wide; if (w >= WIDTH) continue; const start = Math.floor(WIDTH / 2 - w / 2); for (let y = b.from + 4; y < b.to; y++) { assert.equal(r[y][start - 1], b.ground, owner); } assert.ok(r.slice(b.from + 3, b.to).some((q) => q[start] !== b.ground) , owner); } });
+test("new work replaces filler before it replaces old work", () => { const s = castOn({ owner: "ada", events: busy.slice(0, 2) }); for (let i = 0; i < 4; i++) addBand(s, { kind: "motif", motif: "cat", count: 4, why: "x" }); assert.ok(s.bands.some((b) => b.date)); assert.equal(s.bands.filter((b) => b.motif === "cat").length, 4); });
+test("two days running don't look the same if something else happened, and the reason stays true", () => {
+  const on = (d, type, n) => Array.from({ length: n }, () => event(type, `2026-12-${d}T12:00:00Z`, type === "IssuesEvent" ? "a/bugs" : "a/b"));
+  const b = bandsFrom([...on(10, "IssueCommentEvent", 9), ...on(11, "IssueCommentEvent", 6), ...on(11, "IssuesEvent", 3), ...on(11, "ForkEvent", 1), ...on(12, "IssueCommentEvent", 4), ...on(13, "PushEvent", 1)]);
+  assert.deepEqual(b.map((x) => x.why), ["9 things on 10 December, all comments, in a/b", "10 things on 11 December, 3 of them issues, in a/bugs", "4 things on 12 December, all comments, in a/b", "a push on 13 December, in a/b"]);
+  assert.equal(bandsFrom(on(14, "IssueCommentEvent", 5).concat(on(14, "IssuesEvent", 2)), 1, "chatter")[0].motif, "beetle"); assert.deepEqual(Object.keys(ONE).sort(), Object.keys(MOTIFS).sort());
+});
